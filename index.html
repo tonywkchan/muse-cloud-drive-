@@ -336,7 +336,7 @@ function renderSetup(prefill,errorMsg){
   if(errorMsg){ var b=el("div","banner error",errorMsg); box.appendChild(b); }
   var fields=[
     ["owner","GitHub 用戶名（owner）","例如 tonywkchan",prefill?prefill.owner:""],
-    ["repo","Repo 名稱","例如 muse-cloud-drive（建議 private repo）",prefill?prefill.repo:""],
+    ["repo","Repo 名稱","例如 muse-cloud-drive-data（你嘅 private data repo，唔好填程式 repo）",prefill?prefill.repo:""],
     ["branch","分支（branch）","通常係 main；全新空 repo 會自動建立",prefill?prefill.branch:"main"],
     ["token","Fine-grained personal access token","只俾上面呢一個 repo 嘅 Contents 讀寫權限"+(prefill&&prefill.token?"（已儲存，留空保持不變）":""),""]
   ];
