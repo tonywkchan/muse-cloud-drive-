@@ -459,9 +459,12 @@ function storageCard(){
   big.appendChild(document.createTextNode(formatBytes(totals.bytes)));
   big.appendChild(el("small",null," 檔案總大小"));
   card.appendChild(big);
+  var repoLagging=repoBytes!==null&&repoBytes<totals.bytes;
   card.appendChild(el("div","storage-sub",
-    "Repo 大小（GitHub 報告，含 Git 歷史）："+formatBytes(repoBytes)));
-  var pct=Math.min(100,totals.bytes/REF_BYTES*100);
+    "Repo 大小（GitHub 報告，含 Git 歷史）："+
+    (repoLagging?formatBytes(repoBytes)+"（未更新，低過檔案總大小，唔可信）":formatBytes(repoBytes))));
+  var barBytes=Math.max(totals.bytes,repoLagging?0:(repoBytes||0));
+  var pct=Math.min(100,barBytes/REF_BYTES*100);
   var bar=el("div","bar"); var fill=el("div");
   fill.style.width=(totals.bytes>0?Math.max(pct,0.6):0)+"%";
   bar.appendChild(fill); card.appendChild(bar);
@@ -472,7 +475,7 @@ function storageCard(){
   legend.appendChild(l1);
   var l2=el("div"); var d2=el("span","dot grey"); l2.appendChild(d2);
   l2.appendChild(document.createTextNode("Git 歷史及其他約 "));
-  l2.appendChild(el("b",null,repoBytes===null?"未確認":formatBytes(Math.max(0,repoBytes-totals.bytes))));
+  l2.appendChild(el("b",null,(repoBytes===null||repoLagging)?"未確認（GitHub 報告未更新）":formatBytes(Math.max(0,repoBytes-totals.bytes))));
   legend.appendChild(l2);
   card.appendChild(legend);
   card.appendChild(el("div","storage-note",
