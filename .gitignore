@@ -1,0 +1,6 @@
+# Never commit tokens or local secrets
+.env
+*.env
+*token*.txt
+*.local
+.DS_Store

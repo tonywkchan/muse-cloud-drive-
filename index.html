@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雲端硬碟 · GitHub Drive</title>
+<style>
+:root{
+  --bg:#0a1626; --bg2:#0d1d33; --card:#10233a; --card2:#132a46;
+  --line:#1e3a5c; --text:#e8f1fb; --muted:#93a9c4; --teal:#2dd4d4;
+  --teal-dark:#0b2b33; --danger:#ff7a7a; --warn:#ffd479; --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{overscroll-behavior:none}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 220px);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;
+  min-height:100vh}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 90px}
+.topbar{display:flex;align-items:center;gap:10px;padding:6px 2px 14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;margin-right:auto}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center;color:var(--teal)}
+.repo-tag{color:var(--muted);font-size:13px;word-break:break-all}
+.icon-btn{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;
+  padding:8px 12px;display:inline-flex;align-items:center;gap:6px}
+.icon-btn:hover{border-color:var(--teal)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.storage-head{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px}
+.storage-big{font-size:52px;font-weight:800;line-height:1.1;margin:8px 0 2px}
+.storage-big small{font-size:19px;font-weight:600;color:var(--muted)}
+.storage-sub{color:var(--muted);margin-bottom:14px}
+.bar{height:10px;border-radius:99px;background:#1a3352;overflow:hidden;margin-bottom:14px}
+.bar>div{height:100%;background:linear-gradient(90deg,#1fb6b6,var(--teal));border-radius:99px;transition:width .4s}
+.legend{display:grid;gap:7px;color:var(--muted);font-size:15px}
+.legend b{color:var(--text);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px}
+.dot.teal{background:var(--teal)} .dot.grey{background:#6d8299}
+.storage-note{color:var(--muted);font-size:13px;margin-top:12px;line-height:1.55}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.btn{border-radius:16px;padding:16px;border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px}
+.btn.primary{background:var(--teal);color:var(--teal-dark);border-color:var(--teal)}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:0 16px;margin-bottom:18px;color:var(--muted)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--text);padding:16px 0;font-size:16px;min-width:0}
+.search input::placeholder{color:#6d8299}
+h2.section{font-size:23px;margin:4px 0 12px}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;color:var(--muted)}
+.toolbar select{background:var(--card);color:var(--text);border:1px solid var(--line);
+  border-radius:12px;padding:9px 10px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-left:auto}
+.seg button{background:none;border:0;color:var(--muted);padding:9px 14px}
+.seg button.active{background:var(--teal);color:var(--teal-dark);font-weight:700}
+.crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.crumb{background:none;border:0;color:var(--teal);padding:6px 8px;border-radius:8px;font-size:16px}
+.crumb:hover{background:var(--card2)}
+.crumb.current{color:var(--text);font-weight:700}
+.crumb-sep{color:#55708f}
+.list{display:grid;gap:10px}
+.list.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:14px 16px;text-align:left;color:var(--text);width:100%}
+.row:hover{border-color:#2a4d77}
+.list.grid .row{flex-direction:column;align-items:flex-start;min-height:128px}
+.file-icon{width:46px;height:46px;flex:0 0 46px;border-radius:13px;background:var(--card2);
+  display:grid;place-items:center;color:var(--teal)}
+.row-main{flex:1;min-width:0}
+.row-name{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-meta{color:var(--muted);font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-btn{background:none;border:0;color:var(--muted);font-size:20px;padding:6px 8px;border-radius:8px}
+.menu-btn:hover{background:var(--card2);color:var(--text)}
+.empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:38px 20px;text-align:center;color:var(--muted);line-height:1.7}
+.banner{border-radius:14px;padding:13px 16px;margin-bottom:14px;line-height:1.6;font-size:15px}
+.banner.error{background:#3a1620;border:1px solid #7a2b3d;color:#ffc9c9}
+.banner.warn{background:#38300f;border:1px solid #7a6420;color:#ffe9b0}
+.banner.info{background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.hidden{display:none!important}
+/* setup */
+.setup{max-width:620px;margin:26px auto}
+.setup h1{font-size:27px;margin:0 0 8px}
+.setup p{color:var(--muted);line-height:1.7}
+.field{margin:15px 0}
+.field label{display:block;font-weight:600;margin-bottom:7px}
+.field input{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:13px;
+  color:var(--text);padding:13px 14px;outline:0}
+.field input:focus{border-color:var(--teal)}
+.field .hint{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.55}
+.warn-box{background:#38300f;border:1px solid #7a6420;color:#ffe9b0;border-radius:14px;padding:13px 16px;line-height:1.65;font-size:14px}
+.setup ol{color:var(--muted);line-height:1.85;padding-left:22px}
+.setup a{color:var(--teal)}
+/* viewer + modal */
+.overlay{position:fixed;inset:0;background:rgba(3,9,18,.78);display:grid;place-items:center;
+  padding:16px;z-index:60;overscroll-behavior:contain}
+.viewer{background:var(--card);border:1px solid var(--line);border-radius:20px;width:min(920px,100%);
+  max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.viewer-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.viewer-title{font-weight:700;font-size:18px;word-break:break-all;margin-right:auto}
+.viewer-path{color:var(--muted);font-size:13px;padding:9px 16px 0;word-break:break-all}
+.viewer-body{padding:16px;overflow:auto;overscroll-behavior:contain;min-height:180px}
+.viewer-body pre{margin:0;white-space:pre-wrap;word-break:break-word;line-height:1.65;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+.viewer-body img{max-width:100%;border-radius:12px;display:block;margin:auto}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);
+  border-top-color:var(--teal);animation:spin .8s linear infinite;margin:34px auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.center-msg{text-align:center;color:var(--muted);line-height:1.7;padding:12px}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:20px;width:min(480px,100%);padding:22px}
+.modal h3{margin:0 0 10px;font-size:20px}
+.modal p{color:var(--muted);line-height:1.7;word-break:break-all}
+.modal .field input{background:var(--bg2)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.btn.small{padding:11px 18px;font-size:15px;border-radius:13px}
+.btn.danger{background:#5c1d2a;border-color:#8a3049;color:#ffd7d7}
+/* drop + queue + toast */
+.drop-overlay{position:fixed;inset:0;z-index:80;background:rgba(6,20,36,.88);display:grid;place-items:center;
+  border:3px dashed var(--teal);margin:14px;border-radius:24px;pointer-events:none;
+  font-size:26px;font-weight:800;color:var(--teal);text-align:center;padding:20px}
+.queue{position:fixed;right:16px;bottom:16px;z-index:70;width:min(380px,calc(100vw - 32px));
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;
+  box-shadow:0 18px 50px rgba(0,0,0,.5);max-height:55vh;overflow:auto;overscroll-behavior:contain}
+.queue h3{margin:0 0 10px;font-size:16px}
+.q-item{padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.q-name{font-weight:600;word-break:break-all}
+.q-status{color:var(--muted);margin-top:3px;line-height:1.5}
+.q-status.err{color:var(--danger)} .q-status.ok{color:var(--teal)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:90;
+  background:var(--card2);border:1px solid var(--teal);color:var(--text);border-radius:14px;
+  padding:13px 18px;max-width:calc(100vw - 32px);text-align:center;line-height:1.55}
+.menu-pop{position:fixed;z-index:75;background:var(--card2);border:1px solid var(--line);
+  border-radius:14px;padding:6px;min-width:170px;box-shadow:0 16px 44px rgba(0,0,0,.5)}
+.menu-pop button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);
+  padding:11px 13px;border-radius:9px}
+.menu-pop button:hover{background:#1a3352}
+.menu-pop button.danger{color:var(--danger)}
+@media (max-width:560px){
+  .wrap{padding:12px 12px 90px}
+  .storage-big{font-size:42px}
+  .actions{grid-template-columns:1fr 1fr;gap:10px}
+  .btn{font-size:15px;padding:14px 8px}
+  .card{padding:16px}
+  .list.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<input type="file" id="file-input" multiple class="hidden">
+<script>
+"use strict";
+/* ============ pure helpers (also unit-tested under node) ============ */
+function formatBytes(n){
+  if(n===null||n===undefined||isNaN(n)) return "未確認";
+  if(n<1024) return n+" B";
+  var u=["KB","MB","GB","TB"],v=n;
+  for(var i=0;i<u.length;i++){ v/=1024; if(v<1024||i===u.length-1)
+    return parseFloat(v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2))+" "+u[i]; }
+  return n+" B";
+}
+function encodePath(p){ return p.split("/").map(encodeURIComponent).join("/"); }
+function baseName(p){ var i=p.lastIndexOf("/"); return i<0?p:p.slice(i+1); }
+function parentPath(p){ var i=p.lastIndexOf("/"); return i<0?"":p.slice(0,i); }
+function isGitkeep(p){ return baseName(p)===".gitkeep"; }
+function childrenOf(entries,dir){
+  var out=[],seen={};
+  entries.forEach(function(e){
+    if(isGitkeep(e.path)) return;
+    var rest=dir===""?e.path:(e.path.indexOf(dir+"/")===0?e.path.slice(dir.length+1):null);
+    if(rest===null||rest==="") return;
+    var seg=rest.split("/")[0], full=dir===""?seg:dir+"/"+seg;
+    if(seen[full]) return; seen[full]=1;
+    if(rest.indexOf("/")>=0) out.push({type:"tree",path:full,name:seg});
+    else out.push({type:e.type,path:e.path,name:seg,size:e.size,sha:e.sha});
+  });
+  return out;
+}
+function countUnder(entries,dir){
+  var files=0,bytes=0;
+  entries.forEach(function(e){
+    if(e.type!=="blob"||isGitkeep(e.path)) return;
+    if(dir===""||e.path.indexOf(dir+"/")===0){ files++; bytes+=e.size||0; }
+  });
+  return {files:files,bytes:bytes};
+}
+function folderCount(entries){
+  var s={};
+  entries.forEach(function(e){
+    var parts=e.path.split("/");
+    for(var i=1;i<parts.length;i++) s[parts.slice(0,i).join("/")]=1;
+    if(e.type==="tree") s[e.path]=1;
+  });
+  return Object.keys(s).length;
+}
+function sortEntries(list,by,dirSign){
+  var arr=list.slice();
+  arr.sort(function(a,b){
+    if(a.type!==b.type) return a.type==="tree"?-1:1;
+    var r=0;
+    if(by==="size") r=(a.size||0)-(b.size||0);
+    else r=a.name.localeCompare(b.name,"zh-Hant");
+    if(r===0) r=a.name.localeCompare(b.name,"zh-Hant");
+    return r*dirSign;
+  });
+  return arr;
+}
+function searchEntries(entries,q){
+  q=q.trim().toLowerCase(); if(!q) return [];
+  var out=[],seen={};
+  entries.forEach(function(e){
+    if(isGitkeep(e.path)) return;
+    if(e.path.toLowerCase().indexOf(q)>=0&&!seen[e.path]){
+      seen[e.path]=1;
+      out.push({type:e.type,path:e.path,name:baseName(e.path),size:e.size,sha:e.sha});
+    }
+  });
+  return out;
+}
+function apiErrorMessage(status,headers){
+  var remaining=headers&&headers.get?headers.get("x-ratelimit-remaining"):null;
+  if(status===401) return "Token 無效或已過期（401）。請檢查 token，或重新建立一個再喺設定更新。";
+  if(status===403&&remaining==="0") return "GitHub API 速率限制已用完（403）。請等一陣再試，唔使重新登入。";
+  if(status===403) return "冇權限做呢個操作（403）。請確認 token 有俾呢個 repo 嘅 Contents 讀寫權限。";
+  if(status===404) return "搵唔到 repo／分支／檔案（404），或者 token 冇權存取。請檢查 owner、repo、branch 同 token 嘅 repo 選擇。";
+  if(status===409) return "檔案喺 GitHub 上已被其他人改動（409 衝突）。請重新整理後再試。";
+  if(status===422) return "GitHub 拒絕咗呢個請求（422），可能係檔案太大、名稱唔合法，或內容有問題。";
+  if(status===0) return "網絡連接失敗，連唔到 GitHub。請檢查網絡後再試。";
+  return "GitHub API 錯誤（"+status+"）。請稍後再試；如果持續，請檢查設定。";
+}
+var TEXT_EXT=["txt","md","markdown","json","js","mjs","ts","css","html","htm","xml","csv","yml","yaml","toml","ini","sh","py","java","c","cpp","h","go","rs","php","rb","log","gitignore","svg"];
+var IMG_EXT=["png","jpg","jpeg","gif","webp","bmp","ico","avif"];
+function extOf(name){ var i=name.lastIndexOf("."); return i<0?"":name.slice(i+1).toLowerCase(); }
+function fileKind(name){
+  var e=extOf(name);
+  if(IMG_EXT.indexOf(e)>=0) return "image";
+  if(TEXT_EXT.indexOf(e)>=0||name.indexOf(".")<0) return "text";
+  return "binary";
+}
+function validName(name){
+  if(!name||name.trim()!==name) return "名稱唔可以係空白，頭尾唔可以有空格。";
+  if(name==="."||name==="..") return "名稱唔合法。";
+  if(/[\/\\:*?"<>|]/.test(name)) return "名稱唔可以包含 / \\ : * ? \" < > | 呢啲字元。";
+  if(name===".gitkeep") return "呢個名稱係系統保留，唔可以用。";
+  return null;
+}
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={formatBytes:formatBytes,encodePath:encodePath,childrenOf:childrenOf,
+    countUnder:countUnder,folderCount:folderCount,sortEntries:sortEntries,
+    searchEntries:searchEntries,apiErrorMessage:apiErrorMessage,fileKind:fileKind,validName:validName};
+}
+</script>
+<script>
+"use strict";
+/* ============ app ============ */
+var LS_KEY="ghdrive.config.v1", LS_VIEW="ghdrive.view.v1";
+var MAX_UPLOAD=50*1024*1024, WARN_UPLOAD=25*1024*1024, MAX_PREVIEW=2*1024*1024;
+var REF_BYTES=1024*1024*1024; /* 1 GB reference scale only, NOT a quota */
+var state={
+  config:null, repo:null, entries:[], truncated:false, repoEmpty:false,
+  currentPath:"", search:"", sortBy:"name", sortDir:1, view:"list",
+  loadedAt:null, loading:false, viewerPath:null, viewerOpenedAt:0,
+  queue:[], queueBusy:false
+};
+try{ state.view=localStorage.getItem(LS_VIEW)||"list"; }catch(e){}
+try{
+  var savedPath=sessionStorage.getItem("ghdrive.path");
+  if(savedPath) state.currentPath=savedPath;
+}catch(e){}
+
+function el(tag,cls,text){
+  var n=document.createElement(tag);
+  if(cls) n.className=cls;
+  if(text!==undefined&&text!==null) n.textContent=text;
+  return n;
+}
+function svgIcon(kind,size){
+  var paths={
+    folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+    file:'<path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 2v5h5" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+    image:'<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="M3 18l6-6 4 4 3-3 5 5" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+    upload:'<path d="M12 16V4m0 0l-5 5m5-5l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 20h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    newfolder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M9 14h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    search:'<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    drive:'<ellipse cx="12" cy="6" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+    back:'<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+  };
+  var s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  s.setAttribute("viewBox","0 0 24 24");
+  s.setAttribute("width",size||24); s.setAttribute("height",size||24);
+  s.innerHTML=paths[kind]||paths.file; /* static icon paths only, no user data */
+  return s;
+}
+function toast(msg){
+  var old=document.querySelector(".toast"); if(old) old.remove();
+  var t=el("div","toast",msg); document.body.appendChild(t);
+  setTimeout(function(){ if(t.parentNode) t.remove(); },4200);
+}
+function loadConfig(){
+  try{ var raw=localStorage.getItem(LS_KEY); return raw?JSON.parse(raw):null; }
+  catch(e){ return null; }
+}
+function saveConfig(c){ localStorage.setItem(LS_KEY,JSON.stringify(c)); }
+function api(path,opts){
+  opts=opts||{};
+  var headers={
+    "Accept":opts.raw?"application/vnd.github.raw+json":"application/vnd.github+json",
+    "Authorization":"Bearer "+state.config.token,
+    "X-GitHub-Api-Version":"2022-11-28"
+  };
+  if(opts.body) headers["Content-Type"]="application/json";
+  return fetch("https://api.github.com"+path,{
+    method:opts.method||"GET",headers:headers,
+    body:opts.body?JSON.stringify(opts.body):undefined
+  }).then(function(res){
+    if(!res.ok){
+      var err=new Error(apiErrorMessage(res.status,res.headers));
+      err.status=res.status; throw err;
+    }
+    if(opts.raw) return res.blob();
+    if(res.status===204) return null;
+    return res.json();
+  },function(){
+    var err=new Error(apiErrorMessage(0,null)); err.status=0; throw err;
+  });
+}
+function repoBase(){ return "/repos/"+encodeURIComponent(state.config.owner)+"/"+encodeURIComponent(state.config.repo); }
+
+/* ---------- setup screen ---------- */
+function renderSetup(prefill,errorMsg){
+  var app=document.getElementById("app"); app.textContent="";
+  var box=el("div","card setup");
+  var h=el("h1",null,"連接你嘅 GitHub Repo"); box.appendChild(h);
+  box.appendChild(el("p",null,"呢個雲端硬碟直接用你自己嘅 GitHub repo 做儲存：檔案清單、上傳、下載、刪除全部經 GitHub API，每次上傳／刪除都係一個 Git commit。唔經任何第三方伺服器。"));
+  if(errorMsg){ var b=el("div","banner error",errorMsg); box.appendChild(b); }
+  var fields=[
+    ["owner","GitHub 用戶名（owner）","例如 tonywkchan",prefill?prefill.owner:""],
+    ["repo","Repo 名稱","例如 muse-cloud-drive（建議 private repo）",prefill?prefill.repo:""],
+    ["branch","分支（branch）","通常係 main；全新空 repo 會自動建立",prefill?prefill.branch:"main"],
+    ["token","Fine-grained personal access token","只俾上面呢一個 repo 嘅 Contents 讀寫權限"+(prefill&&prefill.token?"（已儲存，留空保持不變）":""),""]
+  ];
+  var inputs={};
+  fields.forEach(function(f){
+    var wrap=el("div","field");
+    var lab=el("label",null,f[1]); lab.htmlFor="f-"+f[0]; wrap.appendChild(lab);
+    var inp=document.createElement("input");
+    inp.id="f-"+f[0]; inp.value=f[3]||""; inp.autocomplete="off"; inp.spellcheck=false;
+    if(f[0]==="token") inp.type="password";
+    wrap.appendChild(inp);
+    wrap.appendChild(el("div","hint",f[2]));
+    inputs[f[0]]=inp; box.appendChild(wrap);
+  });
+  var warn=el("div","warn-box","⚠ Token 只會儲存在呢部裝置瀏覽器嘅 localStorage，唔會寫入程式碼或 repo。任何攞到 token 嘅人都可以讀寫呢個 repo，所以：只俾一個 repo、只俾 Contents 權限、設定到期日，唔好喺公用電腦使用。隨時可以喺 GitHub 設定撤銷 token，或喺呢度按「移除 token／登出」。");
+  box.appendChild(warn);
+  var steps=el("div");
+  steps.appendChild(el("p",null,"點樣建立 token（約 1 分鐘）："));
+  var ol=document.createElement("ol");
+  ["去 GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token。",
+   "Repository access 揀「Only select repositories」，只揀你嘅雲端硬碟 repo。",
+   "Permissions → Repository permissions → Contents 揀「Read and write」，其他全部唔好俾。",
+   "設定到期日（例如 90 日），Generate 之後複製 token 貼上上面。"].forEach(function(s){
+    ol.appendChild(el("li",null,s));
+  });
+  steps.appendChild(ol);
+  var linkP=el("p");
+  var a=el("a",null,"直接去 GitHub 建立 fine-grained token ↗");
+  a.href="https://github.com/settings/personal-access-tokens/new";
+  a.target="_blank"; a.rel="noopener noreferrer";
+  linkP.appendChild(a); steps.appendChild(linkP);
+  box.appendChild(steps);
+  var btn=el("button","btn primary","儲存並連接");
+  btn.style.width="100%"; btn.style.marginTop="14px";
+  btn.addEventListener("click",function(){
+    var c={owner:inputs.owner.value.trim(),repo:inputs.repo.value.trim(),
+           branch:inputs.branch.value.trim()||"main",token:inputs.token.value.trim()||(prefill?prefill.token:"")};
+    if(!c.owner||!c.repo||!c.token){ renderSetup(c,"請填齊 owner、repo 同 token。"); return; }
+    btn.disabled=true; btn.textContent="連接中…";
+    state.config=c;
+    api(repoBase()).then(function(repo){
+      saveConfig(c); state.repo=repo;
+      toast("連接成功："+c.owner+"/"+c.repo);
+      loadDrive();
+    }).catch(function(err){
+      state.config=null;
+      renderSetup(c,err.message);
+    });
+  });
+  box.appendChild(btn);
+  app.appendChild(box);
+}
+
+/* ---------- main screen ---------- */
+function renderMain(errorMsg){
+  var app=document.getElementById("app"); app.textContent="";
+  var top=el("div","topbar");
+  var logo=el("div","logo");
+  var mark=el("span","mark"); mark.appendChild(svgIcon("drive",20)); logo.appendChild(mark);
+  logo.appendChild(el("span",null,"雲端硬碟"));
+  top.appendChild(logo);
+  top.appendChild(el("span","repo-tag",
+    state.config.owner+"/"+state.config.repo+" · "+state.config.branch+
+    (state.repo?(state.repo.private?" · Private":" · Public"):"")));
+  var refreshBtn=el("button","icon-btn"); refreshBtn.appendChild(svgIcon("refresh",16));
+  refreshBtn.appendChild(el("span",null,"重新整理"));
+  refreshBtn.addEventListener("click",function(){ loadDrive(); });
+  top.appendChild(refreshBtn);
+  var setBtn=el("button","icon-btn","設定");
+  setBtn.addEventListener("click",function(){ renderSetup(state.config); });
+  top.appendChild(setBtn);
+  var outBtn=el("button","icon-btn","移除 token／登出");
+  outBtn.addEventListener("click",function(){
+    confirmModal("登出？","會移除呢部裝置儲存嘅 token 同連接設定，GitHub 上嘅檔案唔受影響。","登出",true,function(){
+      localStorage.removeItem(LS_KEY); state.config=null; state.repo=null; state.entries=[];
+      renderSetup(null);
+    });
+  });
+  top.appendChild(outBtn);
+  app.appendChild(top);
+
+  if(errorMsg) app.appendChild(el("div","banner error",errorMsg));
+  if(state.truncated) app.appendChild(el("div","banner warn",
+    "⚠ Repo 檔案太多，GitHub 截斷咗清單（truncated），下面數字可能唔完整。請將檔案分拆到多個 repo，或用 GitHub 網頁查看完整清單。"));
+  if(state.repoEmpty) app.appendChild(el("div","banner info",
+    "呢個 repo 係空嘅，仲未有任何檔案。撳「上傳檔案」或者拖檔案入視窗，就可以傳第一個檔案（會自動建立分支）。"));
+
+  app.appendChild(storageCard());
+
+  var actions=el("div","actions");
+  var up=el("button","btn primary"); up.appendChild(svgIcon("upload",20));
+  up.appendChild(el("span",null,"上傳檔案"));
+  up.addEventListener("click",function(){ document.getElementById("file-input").click(); });
+  actions.appendChild(up);
+  var nf=el("button","btn"); nf.appendChild(svgIcon("newfolder",20));
+  nf.appendChild(el("span",null,"新建資料夾"));
+  nf.addEventListener("click",newFolderFlow);
+  actions.appendChild(nf);
+  app.appendChild(actions);
+
+  var search=el("div","search"); search.appendChild(svgIcon("search",19));
+  var sInput=document.createElement("input");
+  sInput.placeholder="搜尋檔案或資料夾"; sInput.value=state.search;
+  sInput.setAttribute("aria-label","搜尋檔案或資料夾");
+  sInput.addEventListener("input",function(){
+    state.search=sInput.value; renderListArea();
+  });
+  search.appendChild(sInput); app.appendChild(search);
+
+  var listArea=el("div"); listArea.id="list-area"; app.appendChild(listArea);
+  renderListArea();
+}
+function storageCard(){
+  var card=el("div","card");
+  var head=el("div","storage-head"); head.appendChild(svgIcon("drive",18));
+  head.appendChild(el("span",null,"儲存空間（GitHub Repo）")); card.appendChild(head);
+  var totals=countUnder(state.entries,"");
+  var repoBytes=state.repo&&typeof state.repo.size==="number"?state.repo.size*1024:null;
+  var big=el("div","storage-big");
+  big.appendChild(document.createTextNode(formatBytes(totals.bytes)));
+  big.appendChild(el("small",null," 檔案總大小"));
+  card.appendChild(big);
+  card.appendChild(el("div","storage-sub",
+    "Repo 大小（GitHub 報告，含 Git 歷史）："+formatBytes(repoBytes)));
+  var pct=Math.min(100,totals.bytes/REF_BYTES*100);
+  var bar=el("div","bar"); var fill=el("div");
+  fill.style.width=(totals.bytes>0?Math.max(pct,0.6):0)+"%";
+  bar.appendChild(fill); card.appendChild(bar);
+  var legend=el("div","legend");
+  var l1=el("div"); var d1=el("span","dot teal"); l1.appendChild(d1);
+  l1.appendChild(el("b",null,"雲端硬碟檔案 "+formatBytes(totals.bytes)));
+  l1.appendChild(document.createTextNode("（"+totals.files+" 個檔案、"+folderCount(state.entries)+" 個資料夾，不計 .gitkeep）"));
+  legend.appendChild(l1);
+  var l2=el("div"); var d2=el("span","dot grey"); l2.appendChild(d2);
+  l2.appendChild(document.createTextNode("Git 歷史及其他約 "));
+  l2.appendChild(el("b",null,repoBytes===null?"未確認":formatBytes(Math.max(0,repoBytes-totals.bytes))));
+  legend.appendChild(l2);
+  card.appendChild(legend);
+  card.appendChild(el("div","storage-note",
+    "GitHub repo 冇固定總配額，所以呢度唔顯示假嘅總量／可用空間。上面進度條以 1 GB 為參考刻度（GitHub 建議 repo 保持喺 1 GB 以下），唔係配額。"+
+    (state.loadedAt?"最後載入："+state.loadedAt+"。":"")+
+    "每次上傳／刪除都係一個 Git commit，舊版本會留喺歷史入面。"));
+  return card;
+}
+
+function renderListArea(){
+  var area=document.getElementById("list-area"); if(!area) return;
+  area.textContent="";
+  var searching=state.search.trim()!=="";
+  area.appendChild(el("h2","section",searching?"搜尋結果":"全部檔案"));
+
+  var toolbar=el("div","toolbar");
+  toolbar.appendChild(el("span",null,"排序"));
+  var sel=document.createElement("select");
+  [["name","名稱"],["size","大小"]].forEach(function(o){
+    var op=el("option",null,o[1]); op.value=o[0];
+    if(state.sortBy===o[0]) op.selected=true; sel.appendChild(op);
+  });
+  sel.addEventListener("change",function(){ state.sortBy=sel.value; renderListArea(); });
+  toolbar.appendChild(sel);
+  var dirBtn=el("button","icon-btn",state.sortDir===1?"↑ 升序":"↓ 降序");
+  dirBtn.addEventListener("click",function(){ state.sortDir*=-1; renderListArea(); });
+  toolbar.appendChild(dirBtn);
+  var seg=el("div","seg");
+  [["list","☰ 清單"],["grid","▦ 格狀"]].forEach(function(o){
+    var b=el("button",state.view===o[0]?"active":"",o[1]);
+    b.addEventListener("click",function(){
+      state.view=o[0];
+      try{ localStorage.setItem(LS_VIEW,o[0]); }catch(e){}
+      renderListArea();
+    });
+    seg.appendChild(b);
+  });
+  toolbar.appendChild(seg);
+  area.appendChild(toolbar);
+
+  if(!searching){
+    var crumbs=el("div","crumbs");
+    if(state.currentPath){
+      var back=el("button","icon-btn"); back.appendChild(svgIcon("back",15));
+      back.appendChild(el("span",null,"返回"));
+      back.addEventListener("click",function(){ goTo(parentPath(state.currentPath)); });
+      crumbs.appendChild(back);
+    }
+    var root=el("button","crumb"+(state.currentPath?"":" current"),"全部檔案");
+    root.addEventListener("click",function(){ goTo(""); });
+    crumbs.appendChild(root);
+    var acc="";
+    state.currentPath.split("/").filter(Boolean).forEach(function(segName){
+      acc=acc?acc+"/"+segName:segName;
+      var target=acc;
+      crumbs.appendChild(el("span","crumb-sep","›"));
+      var c=el("button","crumb"+(target===state.currentPath?" current":""),segName);
+      c.addEventListener("click",function(){ goTo(target); });
+      crumbs.appendChild(c);
+    });
+    area.appendChild(crumbs);
+  }
+
+  var items=searching?searchEntries(state.entries,state.search)
+                     :childrenOf(state.entries,state.currentPath);
+  items=sortEntries(items,state.sortBy,state.sortDir);
+  if(items.length===0){
+    area.appendChild(el("div","empty",searching
+      ?"搵唔到符合「"+state.search.trim()+"」嘅檔案或資料夾。"
+      :(state.repoEmpty?"Repo 係空嘅，拖檔案入嚟開始上傳。"
+                      :"呢個資料夾係空嘅。拖檔案入視窗，或者撳「上傳檔案」。")));
+    return;
+  }
+  var list=el("div","list"+(state.view==="grid"?" grid":""));
+  items.forEach(function(item){ list.appendChild(rowEl(item,searching)); });
+  area.appendChild(list);
+}
+function goTo(path){
+  state.currentPath=path;
+  try{ sessionStorage.setItem("ghdrive.path",path); }catch(e){}
+  renderListArea();
+  window.scrollTo(0,0);
+}
+function rowEl(item,searching){
+  var row=el("div","row");
+  row.setAttribute("role","button"); row.tabIndex=0;
+  var icon=el("span","file-icon");
+  icon.appendChild(svgIcon(item.type==="tree"?"folder":(fileKind(item.name)==="image"?"image":"file"),24));
+  row.appendChild(icon);
+  var main=el("div","row-main");
+  main.appendChild(el("div","row-name",item.name));
+  var meta;
+  if(item.type==="tree"){
+    var c=countUnder(state.entries,item.path);
+    meta="資料夾 · "+c.files+" 個項目 · "+formatBytes(c.bytes);
+  }else{
+    meta=formatBytes(item.size);
+  }
+  if(searching&&parentPath(item.path)) meta+=" · "+parentPath(item.path);
+  main.appendChild(el("div","row-meta",meta));
+  row.appendChild(main);
+  var menu=el("button","menu-btn","⋮");
+  menu.setAttribute("aria-label","更多操作");
+  menu.addEventListener("click",function(ev){
+    ev.stopPropagation(); openMenu(menu,item);
+  });
+  row.appendChild(menu);
+  function open(){
+    if(item.type==="tree"){ state.search=""; goTo(item.path); renderMain(); }
+    else openViewer(item);
+  }
+  row.addEventListener("click",open);
+  row.addEventListener("keydown",function(ev){
+    if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); open(); }
+  });
+  return row;
+}
+function closeMenu(){ var m=document.querySelector(".menu-pop"); if(m) m.remove(); }
+function openMenu(anchor,item){
+  closeMenu();
+  var pop=el("div","menu-pop");
+  function add(label,cls,fn){
+    var b=el("button",cls,label);
+    b.addEventListener("click",function(){ closeMenu(); fn(); });
+    pop.appendChild(b);
+  }
+  if(item.type==="tree"){
+    add("開啟資料夾","",function(){ state.search=""; goTo(item.path); renderMain(); });
+  }else{
+    add("開啟／預覽","",function(){ openViewer(item); });
+    add("下載","",function(){ downloadFile(item); });
+    add("刪除","danger",function(){ deleteFlow(item); });
+  }
+  document.body.appendChild(pop);
+  var r=anchor.getBoundingClientRect();
+  pop.style.top=Math.min(r.bottom+6,window.innerHeight-pop.offsetHeight-10)+"px";
+  pop.style.left=Math.max(8,Math.min(r.right-pop.offsetWidth,window.innerWidth-pop.offsetWidth-8))+"px";
+  setTimeout(function(){
+    document.addEventListener("click",function h(ev){
+      if(!pop.contains(ev.target)){ closeMenu(); document.removeEventListener("click",h); }
+    });
+  },0);
+}
+
+/* ---------- modal helpers ---------- */
+function confirmModal(title,body,okLabel,danger,onOk){
+  var ov=el("div","overlay");
+  var m=el("div","modal");
+  m.appendChild(el("h3",null,title));
+  m.appendChild(el("p",null,body));
+  var acts=el("div","modal-actions");
+  var cancel=el("button","btn small","取消");
+  cancel.addEventListener("click",function(){ ov.remove(); });
+  var ok=el("button","btn small"+(danger?" danger":" primary"),okLabel);
+  ok.addEventListener("click",function(){ ov.remove(); onOk(); });
+  acts.appendChild(cancel); acts.appendChild(ok);
+  m.appendChild(acts); ov.appendChild(m); document.body.appendChild(ov);
+  ov.addEventListener("mousedown",function(ev){ if(ev.target===ov) ov.remove(); });
+  ok.focus();
+}
+function promptModal(title,label,placeholder,onOk){
+  var ov=el("div","overlay");
+  var m=el("div","modal");
+  m.appendChild(el("h3",null,title));
+  var wrap=el("div","field");
+  wrap.appendChild(el("label",null,label));
+  var inp=document.createElement("input"); inp.placeholder=placeholder||"";
+  wrap.appendChild(inp); m.appendChild(wrap);
+  var errBox=el("div","banner error hidden"); m.appendChild(errBox);
+  var acts=el("div","modal-actions");
+  var cancel=el("button","btn small","取消");
+  cancel.addEventListener("click",function(){ ov.remove(); });
+  var ok=el("button","btn small primary","確定");
+  function submit(){
+    var v=inp.value, problem=validName(v);
+    if(problem){ errBox.textContent=problem; errBox.classList.remove("hidden"); return; }
+    ov.remove(); onOk(v);
+  }
+  ok.addEventListener("click",submit);
+  inp.addEventListener("keydown",function(ev){ if(ev.key==="Enter") submit(); });
+  acts.appendChild(cancel); acts.appendChild(ok);
+  m.appendChild(acts); ov.appendChild(m); document.body.appendChild(ov);
+  ov.addEventListener("mousedown",function(ev){ if(ev.target===ov) ov.remove(); });
+  inp.focus();
+}
+
+/* ---------- viewer ---------- */
+function fetchRaw(path){
+  return api(repoBase()+"/contents/"+encodePath(path)+
+    "?ref="+encodeURIComponent(state.config.branch),{raw:true});
+}
+function openViewer(item){
+  closeViewer();
+  state.viewerPath=item.path;
+  state.viewerOpenedAt=Date.now();
+  try{ sessionStorage.setItem("ghdrive.viewer",item.path); }catch(e){}
+  var ov=el("div","overlay"); ov.id="viewer-overlay";
+  var v=el("div","viewer");
+  var head=el("div","viewer-head");
+  var back=el("button","icon-btn"); back.appendChild(svgIcon("back",15));
+  back.appendChild(el("span",null,"返回"));
+  back.addEventListener("click",guardedClose);
+  head.appendChild(back);
+  head.appendChild(el("span","viewer-title",item.name));
+  var dl=el("button","icon-btn","下載");
+  dl.addEventListener("click",function(){ downloadFile(item); });
+  head.appendChild(dl);
+  var del=el("button","icon-btn","刪除");
+  del.addEventListener("click",function(){ deleteFlow(item); });
+  head.appendChild(del);
+  var close=el("button","icon-btn","✕");
+  close.setAttribute("aria-label","關閉");
+  close.addEventListener("click",guardedClose);
+  head.appendChild(close);
+  v.appendChild(head);
+  v.appendChild(el("div","viewer-path",item.path+" · "+formatBytes(item.size)));
+  var body=el("div","viewer-body"); body.id="viewer-body";
+  v.appendChild(body);
+  ov.appendChild(v); document.body.appendChild(ov);
+  /* backdrop close: only a deliberate press that starts AND ends on backdrop,
+     and never within 500ms of opening (double-click echo guard) */
+  var downOnBackdrop=false;
+  ov.addEventListener("mousedown",function(ev){ downOnBackdrop=(ev.target===ov); });
+  ov.addEventListener("mouseup",function(ev){
+    if(downOnBackdrop&&ev.target===ov) guardedClose();
+    downOnBackdrop=false;
+  });
+  loadViewerContent(item,body);
+}
+function guardedClose(){
+  if(Date.now()-state.viewerOpenedAt<500) return; /* echo click of the opening double-click */
+  closeViewer();
+}
+function closeViewer(){
+  var ov=document.getElementById("viewer-overlay");
+  if(ov){
+    ov.querySelectorAll("img").forEach(function(img){
+      if(img.src.indexOf("blob:")===0) URL.revokeObjectURL(img.src);
+    });
+    ov.remove();
+  }
+  state.viewerPath=null;
+  try{ sessionStorage.removeItem("ghdrive.viewer"); }catch(e){}
+}
+function viewerError(body,item,message){
+  body.textContent="";
+  var box=el("div","center-msg");
+  box.appendChild(el("p",null,"載入失敗："+message));
+  box.appendChild(el("p",null,"你仍然停留喺呢個檔案，唔會自動返主頁。"));
+  var retry=el("button","btn small primary","重新載入");
+  retry.addEventListener("click",function(){ loadViewerContent(item,body); });
+  box.appendChild(retry);
+  body.appendChild(box);
+}
+function loadViewerContent(item,body){
+  body.textContent="";
+  body.appendChild(el("div","spinner"));
+  body.appendChild(el("div","center-msg","正在由 GitHub 載入…"));
+  var kind=fileKind(item.name);
+  if(kind==="binary"||(item.size&&item.size>MAX_PREVIEW&&kind!=="image")){
+    body.textContent="";
+    var box=el("div","center-msg");
+    box.appendChild(el("p",null,kind==="binary"
+      ?"呢種檔案格式唔支援線上預覽，請下載後開啟。"
+      :"檔案太大（"+formatBytes(item.size)+"），唔做線上預覽，請下載後開啟。"));
+    var dl=el("button","btn small primary","下載檔案");
+    dl.addEventListener("click",function(){ downloadFile(item); });
+    box.appendChild(dl); body.appendChild(box);
+    return;
+  }
+  fetchRaw(item.path).then(function(blob){
+    if(state.viewerPath!==item.path) return; /* viewer moved on */
+    body.textContent="";
+    if(kind==="image"){
+      var img=document.createElement("img");
+      img.alt=item.name;
+      img.src=URL.createObjectURL(blob);
+      img.addEventListener("error",function(){
+        viewerError(body,item,"圖片解碼失敗，檔案可能已損壞。");
+      });
+      body.appendChild(img);
+    }else{
+      return blob.text().then(function(text){
+        if(state.viewerPath!==item.path) return;
+        body.textContent="";
+        var pre=el("pre",null,text); /* textContent: source shown as-is, no HTML injection */
+        body.appendChild(pre);
+      });
+    }
+  }).catch(function(err){
+    if(state.viewerPath!==item.path) return;
+    viewerError(body,item,err.message); /* stay in viewer, never auto-close */
+  });
+}
+function downloadFile(item){
+  toast("正在下載 "+item.name+" …");
+  fetchRaw(item.path).then(function(blob){
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download=item.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+    toast("已下載 "+item.name);
+  }).catch(function(err){
+    /* failure stays on the page / in the viewer */
+    if(state.viewerPath===item.path){
+      var body=document.getElementById("viewer-body");
+      if(body) viewerError(body,item,"下載失敗："+err.message);
+    }else{
+      renderMain("下載失敗（"+item.path+"）："+err.message);
+    }
+  });
+}
+function deleteFlow(item){
+  confirmModal("刪除檔案？",
+    "會由 GitHub repo 刪除「"+item.path+"」（一個 commit）。舊版本仍可喺 Git 歷史搵返，但日常介面唔會再顯示。",
+    "刪除",true,function(){
+      api(repoBase()+"/contents/"+encodePath(item.path),{
+        method:"DELETE",
+        body:{message:"Delete "+item.path,sha:item.sha,branch:state.config.branch}
+      }).then(function(){
+        if(state.viewerPath===item.path) closeViewer();
+        toast("已刪除 "+item.name);
+        loadDrive();
+      }).catch(function(err){
+        renderMain("刪除失敗（"+item.path+"）："+err.message);
+      });
+    });
+}
+function newFolderFlow(){
+  promptModal("新建資料夾","資料夾名稱"+
+    (state.currentPath?"（建立喺 "+state.currentPath+" 入面）":""),"例如 相片",function(name){
+    var path=(state.currentPath?state.currentPath+"/":"")+name;
+    var exists=state.entries.some(function(e){
+      return e.path===path||e.path.indexOf(path+"/")===0;
+    });
+    if(exists){ renderMain("已經有同名資料夾或檔案："+path); return; }
+    var body={message:"Create folder "+path,content:""};
+    if(!state.repoEmpty) body.branch=state.config.branch;
+    api(repoBase()+"/contents/"+encodePath(path+"/.gitkeep"),{method:"PUT",body:body})
+      .then(function(){ toast("已建立資料夾 "+name); loadDrive(); })
+      .catch(function(err){ renderMain("建立資料夾失敗："+err.message); });
+  });
+}
+
+/* ---------- upload ---------- */
+function bytesToBase64(buf){
+  var bytes=new Uint8Array(buf),parts=[],CHUNK=0x8000;
+  for(var i=0;i<bytes.length;i+=CHUNK){
+    parts.push(String.fromCharCode.apply(null,bytes.subarray(i,i+CHUNK)));
+  }
+  return btoa(parts.join(""));
+}
+function enqueueFiles(fileList){
+  var files=Array.prototype.slice.call(fileList);
+  if(!files.length) return;
+  files.forEach(function(f){
+    var problem=validName(f.name);
+    var item={file:f,name:f.name,status:"等待中",cls:"",done:false,destDir:state.currentPath};
+    if(problem){ item.status="唔可以上傳："+problem; item.cls="err"; item.done=true; }
+    else if(f.size>MAX_UPLOAD){
+      item.status="唔可以上傳：檔案 "+formatBytes(f.size)+" 超過 50 MB 上限（GitHub Contents API 實用限制；GitHub 單檔硬上限 100 MB）。請壓縮或分拆。";
+      item.cls="err"; item.done=true;
+    }
+    state.queue.push(item);
+  });
+  renderQueue();
+  processQueue();
+}
+function renderQueue(){
+  var old=document.querySelector(".queue"); if(old) old.remove();
+  if(!state.queue.length) return;
+  var q=el("div","queue");
+  var head=el("div"); head.style.display="flex"; head.style.alignItems="center";
+  var h=el("h3",null,"上傳佇列"); h.style.marginRight="auto"; head.appendChild(h);
+  var clear=el("button","icon-btn","清除已完成");
+  clear.addEventListener("click",function(){
+    state.queue=state.queue.filter(function(i){ return !i.done; });
+    renderQueue();
+  });
+  head.appendChild(clear); q.appendChild(head);
+  state.queue.forEach(function(item){
+    var row=el("div","q-item");
+    row.appendChild(el("div","q-name",item.name+" · "+formatBytes(item.file.size)));
+    row.appendChild(el("div","q-status "+item.cls,item.status));
+    q.appendChild(row);
+  });
+  document.body.appendChild(q);
+}
+function processQueue(){
+  if(state.queueBusy) return;
+  var item=state.queue.filter(function(i){ return !i.done; })[0];
+  if(!item){ return; }
+  state.queueBusy=true;
+  var dest=(item.destDir?item.destDir+"/":"")+item.name;
+  var existing=null;
+  state.entries.forEach(function(e){ if(e.path===dest&&e.type==="blob") existing=e; });
+  function fail(msg){ item.status=msg; item.cls="err"; item.done=true;
+    state.queueBusy=false; renderQueue(); processQueue(); }
+  function doUpload(){
+    item.status="讀取檔案中…"; renderQueue();
+    item.file.arrayBuffer().then(function(buf){
+      item.status="編碼中…"; renderQueue();
+      var b64=bytesToBase64(buf);
+      item.status="上傳去 GitHub 中（一個 commit）…"; renderQueue();
+      var body={message:(existing?"Update ":"Upload ")+dest,content:b64};
+      if(!state.repoEmpty) body.branch=state.config.branch;
+      if(existing) body.sha=existing.sha;
+      return api(repoBase()+"/contents/"+encodePath(dest),{method:"PUT",body:body});
+    }).then(function(){
+      item.status="完成 ✓ 已上傳去 "+dest; item.cls="ok"; item.done=true;
+      state.queueBusy=false; renderQueue();
+      loadDrive(true);
+      processQueue();
+    }).catch(function(err){ fail("上傳失敗："+err.message); });
+  }
+  var warnings=[];
+  if(existing) warnings.push("「"+dest+"」已經存在，上傳會覆寫佢（舊版本留喺 Git 歷史）。");
+  if(item.file.size>WARN_UPLOAD) warnings.push("檔案有 "+formatBytes(item.file.size)+"，超過 25 MB，上傳可能需時，repo 亦會變大。");
+  if(warnings.length){
+    item.status="等待你確認…"; renderQueue();
+    confirmModal("確認上傳？",warnings.join(" "),"照樣上傳",false,doUpload);
+    /* if user cancels, mark skipped via observer on modal removal */
+    var check=setInterval(function(){
+      if(!document.querySelector(".modal")){
+        clearInterval(check);
+        if(item.status==="等待你確認…") fail("已取消上傳。");
+      }
+    },300);
+  }else{
+    doUpload();
+  }
+}
+
+/* ---------- load ---------- */
+function loadDrive(keepViewer){
+  if(state.loading) return;
+  state.loading=true;
+  if(!keepViewer) renderMain();
+  var repoP=api(repoBase());
+  var treeP=api(repoBase()+"/git/trees/"+encodeURIComponent(state.config.branch)+"?recursive=1")
+    .catch(function(err){
+      if(err.status===404||err.status===409) return null; /* possibly empty repo */
+      throw err;
+    });
+  Promise.all([repoP,treeP]).then(function(res){
+    state.repo=res[0];
+    var tree=res[1];
+    if(!tree&&res[0]&&res[0].size>0){
+      /* repo has content but branch lookup failed: wrong branch, NOT empty */
+      throw new Error("搵唔到分支「"+state.config.branch+"」。Repo 唔係空嘅，請喺設定檢查 branch 名稱（通常係 main）。");
+    }
+    state.repoEmpty=!tree||!tree.tree||tree.tree.length===0;
+    state.entries=tree&&tree.tree?tree.tree.filter(function(e){
+      return e.type==="blob"||e.type==="tree";
+    }):[];
+    state.truncated=!!(tree&&tree.truncated);
+    state.loadedAt=new Date().toLocaleString("zh-Hant",{hour12:false});
+    state.loading=false;
+    renderMain();
+    /* restore viewer after reload instead of dropping to home */
+    var savedViewer=null;
+    try{ savedViewer=sessionStorage.getItem("ghdrive.viewer"); }catch(e){}
+    if(savedViewer&&!state.viewerPath){
+      var found=null;
+      state.entries.forEach(function(e){
+        if(e.path===savedViewer&&e.type==="blob")
+          found={type:"blob",path:e.path,name:baseName(e.path),size:e.size,sha:e.sha};
+      });
+      if(found) openViewer(found);
+      else try{ sessionStorage.removeItem("ghdrive.viewer"); }catch(e){}
+    }
+  }).catch(function(err){
+    state.loading=false;
+    renderMain("載入失敗："+err.message+"（你嘅設定冇被清除，可以修正後按重新整理，或去設定檢查。）");
+  });
+}
+
+/* ---------- global events + init ---------- */
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape"){ closeMenu(); guardedClose(); }
+});
+var dragDepth=0;
+window.addEventListener("dragenter",function(ev){
+  if(!state.config) return;
+  ev.preventDefault(); dragDepth++;
+  if(!document.querySelector(".drop-overlay")){
+    var ov=el("div","drop-overlay","放開滑鼠，上傳去"+
+      (state.currentPath?"「"+state.currentPath+"」":"全部檔案"));
+    document.body.appendChild(ov);
+  }
+});
+window.addEventListener("dragover",function(ev){ ev.preventDefault(); });
+window.addEventListener("dragleave",function(){
+  dragDepth=Math.max(0,dragDepth-1);
+  if(dragDepth===0){ var ov=document.querySelector(".drop-overlay"); if(ov) ov.remove(); }
+});
+window.addEventListener("drop",function(ev){
+  ev.preventDefault(); dragDepth=0;
+  var ov=document.querySelector(".drop-overlay"); if(ov) ov.remove();
+  if(!state.config) return;
+  if(ev.dataTransfer&&ev.dataTransfer.files.length) enqueueFiles(ev.dataTransfer.files);
+});
+document.getElementById("file-input").addEventListener("change",function(ev){
+  enqueueFiles(ev.target.files);
+  ev.target.value="";
+});
+(function init(){
+  var c=loadConfig();
+  if(c&&c.owner&&c.repo&&c.token){
+    state.config=c; c.branch=c.branch||"main";
+    renderMain();
+    loadDrive();
+  }else{
+    renderSetup(c);
+  }
+})();
+</script>
+</body>
+</html>
